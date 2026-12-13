@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#12355B">
+<meta property="og:title" content="Laboratorio Esteve Cerdá · visor 3D">
+<meta property="og:description" content="Distribución propuesta del laboratorio de prótesis dental digital (representación conceptual). Proyecto Intermodular · Alex Esteve Cerdá.">
+<script>if (matchMedia('(max-width: 760px), (max-height: 500px) and (max-width: 1000px)').matches) document.documentElement.classList.add('mob');</script>
+<title>Laboratorio Esteve Cerdá · Visor 3D de la distribución propuesta</title>
+<meta name="claude:search" content="Interactive 3D architectural model of a proposed dental prosthesis laboratory, shown as an isometric cutaway with the roof removed. Visitors rotate and zoom the floor plan, tap each of ten departments for an information card, and play animated production routes through the lab. Works on phones and desktops; a conceptual layout, not a construction plan.">
+
+<link rel="stylesheet" href="fonts/manrope.css">
+<style>
+  :root { --navy:#12355B; --teal:#2A9D8F; --ink:#1d2a36; --muted:#5b6b7c; --line:#e1e6eb; --bg:#eef0f1; --side:300px; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); font-family:'Manrope','Segoe UI',Arial,sans-serif; color:var(--ink); }
+  #app { position:fixed; inset:0; display:flex; }
+  #side { width:var(--side); flex:none; background:#fff; border-right:1px solid var(--line); display:flex; flex-direction:column; z-index:3; transition:margin .35s ease; }
+  body.nohud #side { margin-left:calc(-1 * var(--side)); }
+  #brand { padding:18px 18px 12px; border-bottom:1px solid var(--line); }
+  #brand img { width:100%; max-width:232px; display:block; }
+  #brand h1 { font-size:13px; line-height:1.35; margin:12px 0 2px; color:var(--navy); font-weight:800; letter-spacing:.2px; }
+  #brand p { margin:0; font-size:11px; color:var(--muted); }
+  #nav { flex:1; overflow:auto; padding:10px 12px 14px; }
+  .sec { font-size:10.5px; font-weight:800; letter-spacing:1.1px; text-transform:uppercase; color:#8a97a5; margin:14px 6px 6px; }
+  .zbtn { display:flex; align-items:center; gap:10px; width:100%; border:0; background:none; padding:7px 8px; border-radius:9px; font:600 13px inherit; font-family:inherit; color:var(--ink); cursor:pointer; text-align:left; }
+  .zbtn:hover { background:#f1f4f7; }
+  .zbtn.on { background:#e8f3f2; color:var(--navy); }
+  .zbtn i { width:10px; height:10px; border-radius:50%; flex:none; }
+  .flowmain { width:100%; border:0; border-radius:10px; padding:11px 12px; background:var(--navy); color:#fff; font:700 14px inherit; font-family:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .flowmain:hover { background:#0e2b4a; }
+  .flowmain.run { background:var(--teal); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 10px; font:600 11.5px inherit; font-family:inherit; color:var(--ink); cursor:pointer; }
+  .chip:hover { border-color:#b8c4cf; }
+  .chip.on { background:#e8f3f2; border-color:var(--teal); color:var(--navy); }
+  .seg { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .seg .chip { border-radius:9px; padding:7px 8px; text-align:center; }
+  #view { position:relative; flex:1; min-width:0; }
+  #c3d { position:absolute; inset:0; width:100%; height:100%; display:block; outline:none; }
+  #tools { position:absolute; top:14px; right:14px; display:flex; gap:6px; z-index:2; background:rgba(255,255,255,.92); padding:6px; border-radius:12px; box-shadow:0 4px 18px rgba(18,53,91,.10); }
+  .tb { border:0; background:none; border-radius:8px; padding:7px 10px; font:700 12px inherit; font-family:inherit; color:var(--navy); cursor:pointer; white-space:nowrap; }
+  .tb:hover { background:#eef2f6; }
+  .tb.on { background:var(--navy); color:#fff; }
+  .tsep { width:1px; background:var(--line); margin:4px 2px; }
+  #info { position:absolute; right:14px; top:70px; width:340px; max-height:calc(100% - 140px); overflow:auto; background:rgba(255,255,255,.97); border-radius:14px; box-shadow:0 8px 30px rgba(18,53,91,.16); padding:16px 18px 14px; z-index:2; display:none; }
+  #info.show { display:block; animation:fin .3s ease; }
+  @keyframes fin { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none; } }
+  #info h2 { margin:0 26px 4px 0; font-size:17px; line-height:1.25; color:var(--navy); display:flex; gap:9px; align-items:flex-start; }
+  #info h2 i { width:12px; height:12px; border-radius:50%; flex:none; margin-top:5px; }
+  #info .pz { font-size:11px; color:var(--muted); margin-bottom:10px; }
+  #info h3 { font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--teal); margin:11px 0 3px; }
+  #info p, #info li { font-size:12.5px; line-height:1.45; margin:0; }
+  #info ul { margin:0; padding-left:17px; }
+  #info .note { margin-top:11px; font-size:11px; color:var(--muted); border-top:1px solid var(--line); padding-top:8px; }
+  #info .x { position:absolute; right:10px; top:10px; border:0; background:#f1f4f7; width:26px; height:26px; border-radius:50%; cursor:pointer; font-size:15px; line-height:26px; color:var(--muted); }
+  .steps { list-style:none; padding:0 !important; }
+  .steps li { display:flex; gap:8px; padding:4px 0; color:#9aa6b2; }
+  .steps li b { width:20px; height:20px; border-radius:50%; background:#e7ecf0; color:#7d8a97; font-size:11px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .steps li.done { color:var(--ink); } .steps li.done b { background:var(--navy); color:#fff; }
+  .steps li.cur { color:var(--navy); font-weight:700; } .steps li.cur b { background:var(--teal); color:#fff; }
+  #legend { position:absolute; left:14px; bottom:44px; background:rgba(255,255,255,.94); border-radius:12px; padding:10px 12px; font-size:11.5px; box-shadow:0 4px 18px rgba(18,53,91,.10); z-index:2; display:none; max-width:420px; }
+  #legend .row { display:flex; align-items:center; gap:8px; margin:3px 0; }
+  #legend i { width:12px; height:12px; border-radius:3px; flex:none; }
+  #foot { position:absolute; left:14px; bottom:12px; font-size:11px; color:#6c7a88; z-index:2; background:rgba(255,255,255,.75); padding:4px 9px; border-radius:8px; }
+  #foot b { color:var(--navy); }
+  #help { position:absolute; right:14px; bottom:12px; font-size:11px; color:#6c7a88; z-index:2; background:rgba(255,255,255,.75); padding:4px 9px; border-radius:8px; }
+  #loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:var(--bg); z-index:5; font-weight:700; color:var(--navy); transition:opacity .5s; }
+  #nohud { position:absolute; left:14px; top:14px; z-index:3; border:0; border-radius:10px; background:rgba(255,255,255,.92); padding:8px 11px; font:700 12px inherit; font-family:inherit; color:var(--navy); cursor:pointer; box-shadow:0 4px 18px rgba(18,53,91,.10); }
+  @media (max-width: 1180px) { #tools { left:100px; right:14px; top:14px; flex-wrap:wrap; justify-content:flex-end; } #info { top:112px !important; max-height:calc(100% - 170px) !important; overflow:auto; } #help { display:none; } #foot { right:14px; } }
+  #scrim { display:none; }
+  /* ---------- móvil (vertical) y móvil apaisado ---------- */
+  @media (max-width: 760px), (max-height: 500px) and (max-width: 1000px) {
+    html,body { overscroll-behavior:none; -webkit-text-size-adjust:100%; }
+    #side { position:fixed; left:0; top:0; bottom:0; width:min(86vw, 320px); z-index:6; box-shadow:6px 0 30px rgba(18,53,91,.18); transition:transform .3s ease; margin-left:0 !important; }
+    body.nohud #side { transform:translateX(-105%); box-shadow:none; }
+    #scrim { display:block; position:fixed; inset:0; background:rgba(18,53,91,.28); z-index:5; transition:opacity .3s; }
+    body.nohud #scrim { opacity:0; pointer-events:none; }
+    #brand { padding:14px 16px 10px; } #brand img { max-width:190px; }
+    .zbtn { padding:11px 10px; font-size:14px; }
+    .chip { padding:8px 12px; font-size:12.5px; }
+    .seg .chip { padding:10px 8px; }
+    #nohud { left:10px; top:10px; padding:10px 12px; font-size:13px; }
+    #tools { left:92px !important; right:10px !important; top:10px !important; padding:4px; gap:2px; flex-wrap:nowrap !important; justify-content:flex-start !important; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+    #tools::-webkit-scrollbar { display:none; }
+    .tb { padding:9px 9px; font-size:12.5px; }
+    .tsep { display:none; }
+    #info { left:8px !important; right:8px; bottom:8px; top:auto !important; width:auto; max-height:44% !important; border-radius:16px; padding:14px 16px 12px; }
+    #info h2 { font-size:16px; } #info p, #info li { font-size:13px; }
+    #info .x { width:34px; height:34px; line-height:34px; font-size:18px; right:8px; top:8px; }
+    #info.show ~ #legend { display:none !important; }
+    #legend { left:8px; right:8px; bottom:8px; max-width:none; font-size:11.5px; max-height:34%; overflow:auto; }
+    #foot { left:10px; right:auto; top:60px; bottom:auto; font-size:10.5px; padding:4px 8px; }
+    #help { display:block !important; left:50%; right:auto; transform:translateX(-50%); bottom:14px; white-space:nowrap; font-size:11.5px; background:rgba(18,53,91,.82); color:#fff; padding:7px 12px; border-radius:999px; transition:opacity .6s; }
+    #help.gone { opacity:0; pointer-events:none; }
+    #info.show ~ #help, #legend[style*="block"] ~ #help { display:none !important; }
+  }
+  @media (max-height: 500px) and (max-width: 1000px) and (orientation: landscape) {
+    #info { left:auto !important; right:8px; top:58px !important; bottom:8px; width:min(46vw, 360px); max-height:none !important; }
+    #legend { right:auto; max-width:55vw; }
+    #foot { display:none; }
+  }
+  body.capture #tools, body.capture #info, body.capture #foot, body.capture #help, body.capture #legend, body.capture #nohud { display:none !important; }
+  body.capture #side { display:none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="scrim"></div>
+  <aside id="side">
+    <div id="brand">
+      <img src="assets/logo_lab.png" alt="Laboratorio Esteve Cerdá · Laboratorio de prótesis dental digital">
+      <h1>Distribución propuesta del laboratorio · visor 3D</h1>
+      <p>Proyecto Intermodular · Alex Esteve Cerdá · TS Prótesis Dentales 2026-2027</p>
+    </div>
+    <div id="nav">
+      <div class="sec">Departamentos</div>
+      <div id="zlist"></div>
+      <div class="sec">Flujo de producción</div>
+      <button class="flowmain" id="flowBtn" title="Barra espaciadora">▶ Flujo de producción</button>
+      <div class="chips" id="routes"></div>
+      <div class="sec">Modo de visualización</div>
+      <div class="seg" id="modes"></div>
+    </div>
+  </aside>
+  <main id="view">
+    <canvas id="c3d" tabindex="0"></canvas>
+    <button id="nohud" title="Ocultar o mostrar el menú (H)">☰ Menú</button>
+    <div id="tools">
+      <button class="tb" data-v="iso" title="Vista isométrica">Isométrica</button>
+      <button class="tb" data-v="top" title="Vista superior">Superior</button>
+      <button class="tb" data-v="front" title="Vista frontal">Frontal</button>
+      <div class="tsep"></div>
+      <button class="tb" id="walls" title="Muros: seccionados, completos u ocultos (M)">Muros: seccionados</button>
+      <button class="tb" id="reset" title="Restablecer cámara (R)">Restablecer</button>
+      <button class="tb" id="fs" title="Pantalla completa (F)">Pantalla completa</button>
+    </div>
+    <div id="info"><button class="x" id="infoX" title="Cerrar">×</button><div id="infoBody"></div></div>
+    <div id="legend"></div>
+    <div id="foot"><b>Representación arquitectónica conceptual del proyecto</b> · distribución propuesta, no es un plano de ejecución ni una certificación</div>
+    <div id="help">Arrastrar: girar · Rueda: zoom · Botón derecho: desplazar · Clic: seleccionar zona</div>
+    <div id="loading">Cargando el laboratorio…</div>
+  </main>
+</div>
+<script src="lib/three.bundle.js"></script>
+<script src="assets/logos.js"></script>
+<script src="js/data.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/builders.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
